@@ -90,6 +90,12 @@ local flags = {
 		disabled to revert to the old behavior. Defaults to `true`.
 	]]
 	trackInnerEffects = true,
+	--[[
+		Disables immediate effect flushing. When enabled, queued effects do not
+		run until `flush()` is called manually, e.g. on Heartbeat. Defaults to
+		`false`.
+	]]
+	deferred = false,
 }
 
 --[[
@@ -279,6 +285,16 @@ local function flush()
 end
 
 --[[
+	Flushes queued effects unless deferred mode is enabled, in which case the
+	user is responsible for calling `flush()`.
+]]
+local function autoFlush()
+	if not flags.deferred then
+		flush()
+	end
+end
+
+--[[
 	Starts a batch operation, incrementing the batch depth counter. Effects
 	will not run until the outermost batch ends.
 ]]
@@ -292,7 +308,7 @@ end
 ]]
 local function endBatch()
 	batchDepth -= 1
-	flush()
+	autoFlush()
 end
 
 --[[
@@ -497,7 +513,7 @@ local function signal<T>(initialValue: T, equals: Equals<T>?): (Getter<T>, Sette
 			local subs = node.subs
 			if subs then
 				propagate(subs)
-				flush()
+				autoFlush()
 			end
 		end
 
@@ -703,7 +719,7 @@ local function trigger(fn: () -> ...any)
 		end
 	end
 
-	flush()
+	autoFlush()
 
 	if not success then
 		error(err, 2)
@@ -997,4 +1013,5 @@ return {
 	setActiveSub = setActiveSub,
 	startBatch = startBatch,
 	endBatch = endBatch,
+	flush = flush,
 }

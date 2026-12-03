@@ -64,7 +64,19 @@ export const flags: {
 	 * disabled to revert to the old behavior. Defaults to `true`.
 	 */
 	trackInnerEffects: boolean;
+	/**
+	 * Disables immediate effect flushing. When enabled, queued effects only run
+	 * when `flush()` is called, e.g. on `RunService.Heartbeat`. Defaults to
+	 * `false`.
+	 */
+	deferred: boolean;
 };
+
+/**
+ * Runs all queued effects. Call this manually when `flags.deferred` is enabled.
+ * Does nothing while inside a batch or another flush.
+ */
+export function flush(): void;
 
 /**
  * Creates a reactive signal that stores a value and notifies subscribers when
